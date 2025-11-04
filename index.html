@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Aliento de Vida · Meditaciones (Nuevo Pacto)</title>
+<meta name="theme-color" content="#10b981" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect x='8' y='8' width='112' height='112' rx='28' fill='%23a7f3d0'/%3E%3C/svg%3E" />
+<style>
+:root{
+  --mint:#10b981; --mint-soft:#a7f3d0; --bg:#f7fdfb; --fg:#0f172a; --muted:#64748b; --card:#ffffff;
+  --shadow:12px 12px 24px #d4efe6, -12px -12px 24px #ffffff; /* neo */
+  --shadow-inset: inset 8px 8px 16px #d7efe7, inset -8px -8px 16px #ffffff;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%;}
+body{
+  color:var(--fg);font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+  background:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.85)), url('./assets/background.jpg') center/cover fixed no-repeat;
+}
+.container{max-width:1100px;margin:0 auto;padding:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+h1{font-size:clamp(22px,3.2vw,34px);margin:0;color:#064e3b;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+.small{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{appearance:none;border:0;border-radius:14px;padding:10px 14px;font-weight:800;cursor:pointer;background:var(--card);color:#064e3b;box-shadow:var(--shadow)}
+.btn:active{box-shadow:var(--shadow-inset)}
+.btn.primary{background:linear-gradient(180deg,#d1fae5,#a7f3d0);color:#064e3b}
+.btn.danger{background:linear-gradient(180deg,#fee2e2,#fecaca);color:#7f1d1d}
+.select{border:0;border-radius:14px;padding:10px 14px;background:var(--card);box-shadow:var(--shadow);color:#065f46;font-weight:700}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:900px){.grid{grid-template-columns:1.2fr .8fr}}
+.timer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.circle{width:130px;height:130px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;position:relative}
+.circle .ring{position:absolute;inset:10px;border-radius:50%;background:radial-gradient(circle at 50% 50%, rgba(16,185,129,.18), transparent 60%)}
+.time{font-variant-numeric:tabular-nums;font-size:36px;font-weight:900;color:#065f46}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{padding:10px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);cursor:pointer;font-weight:800;color:#065f46}
+.tab.active{background:linear-gradient(180deg,#d1fae5,#a7f3d0)}
+.badge{display:inline-flex;gap:8px;align-items:center;background:var(--card);box-shadow:var(--shadow);border-radius:999px;padding:6px 10px}
+.dot{width:10px;height:10px;border-radius:50%;background:linear-gradient(180deg,#a7f3d0,#6ee7b7);box-shadow:var(--shadow)}
+textarea{width:100%;min-height:120px;border:0;border-radius:16px;padding:12px;background:var(--card);box-shadow:var(--shadow);outline:none}
+footer{text-align:center;color:#0f766e;font-size:12px;margin-top:16px}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px;align-items:flex-start}
+.kv b{color:#065f46}
+hr.sep{border:0;height:1px;background:linear-gradient(90deg,transparent,#d1fae5,transparent);margin:10px 0}
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center">
+      <div style="width:42px;height:42px;border-radius:12px;box-shadow:var(--shadow);
+                  background:linear-gradient(180deg,#d1fae5,#a7f3d0)"></div>
+      <div>
+        <h1>Aliento de Vida</h1>
+        <div class="small">Meditaciones guiadas · Nuevo Pacto y Gracia · voz + temporizador</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="btnVoz" class="btn">Voz: activa</button>
+      <select id="durSel" class="select" title="Duración">
+        <option value="300">5:00</option>
+        <option value="420">7:00</option>
+        <option value="600">10:00</option>
+      </select>
+      <button id="btnResetSemana" class="btn">Reset 7 días</button>
+      <button id="btnSyncGithub" class="btn">Actualizar desde GitHub</button>
+      <button id="btnExport" class="btn">Exportar JSON</button>
+      <button id="btnImport" class="btn">Importar JSON</button>
+    </div>
+  </header>
+
+  <div class="card" style="margin-bottom:10px">
+    <div class="tabs" id="tabs"></div>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <div class="kv"><b>Tema</b><div id="temaBox"></div></div>
+      <div class="kv"><b>Día</b>
+        <div>
+          <select id="diaSel" class="select"></select>
+          <span id="doneBadge" class="badge" style="margin-left:8px;display:none"><span class="dot"></span>Completado</span>
+        </div>
+      </div>
+      <div class="kv"><b>Título</b><div id="titleBox"></div></div>
+      <div class="kv"><b>Texto base</b><div id="textoBox"></div></div>
+      <hr class="sep"/>
+      <div id="contenidoBox"></div>
+      <hr class="sep"/>
+      <div class="timer">
+        <div class="circle"><div class="ring"></div><div id="clock" class="time">05:00</div></div>
+        <div class="controls">
+          <button id="btnStart" class="btn primary">▶︎ Iniciar</button>
+          <button id="btnStop" class="btn danger">⏹ Detener</button>
+        </div>
+      </div>
+      <div class="small" style="margin-top:6px">En iPhone, toca <b>Iniciar</b> para habilitar la voz.</div>
+    </section>
+
+    <aside class="card">
+      <h3 style="margin:0;color:#065f46">Notas</h3>
+      <textarea id="notes" placeholder="Escribe lo que percibiste hoy…"></textarea>
+      <div class="controls" style="margin-top:8px">
+        <button id="btnSave" class="btn">💾 Guardar</button>
+        <button id="btnCopy" class="btn">📋 Copiar</button>
+        <span id="saveHint" class="small" role="status"></span>
+      </div>
+    </aside>
+  </div>
+
+  <footer>Hecho para enfocar la fe en la obra consumada de Cristo. · Sube estos archivos a GitHub Pages.</footer>
+</div>
+
+<script>
+// ====== Datos de meditaciones ====== (fallback local)
+const DATA_DEFAULT = {
+  "Semana actual": [
+  {
+    "titulo": "Provisión por bondad, no mérito",
+    "textoBase": "Mt 6:26; Ro 8:32",
+    "secciones": {
+      "idea": "El Padre sostiene la casa; la provisión nace en su corazón.",
+      "reflexion": "Estoy sentado a su mesa, no en la fila del sistema.",
+      "declaraciones": [
+        "Soy provisto por gracia.",
+        "Donde hay gracia, hay pan."
+      ],
+      "oracion": "Padre, desarmo la mentalidad de escasez."
+    }
+  },
+  {
+    "titulo": "Suficiencia que multiplica",
+    "textoBase": "Flp 4:19; 2 Co 9:8",
+    "secciones": {
+      "idea": "Él suple conforme a sus riquezas en gloria.",
+      "reflexion": "La gracia me hace multiplicar, no racionar.",
+      "declaraciones": [
+        "No opero desde lo que falta.",
+        "Abunda toda gracia para toda buena obra."
+      ],
+      "oracion": "Gracias por tu suficiencia gloriosa."
+    }
+  },
+  {
+    "titulo": "El Reino abre caminos",
+    "textoBase": "2 Co 9:8",
+    "secciones": {
+      "idea": "La gracia abre oportunidades de dar y multiplicar.",
+      "reflexion": "Soy canal, no estanque.",
+      "declaraciones": [
+        "Lo que tengo es semilla.",
+        "Tu favor me precede."
+      ],
+      "oracion": "Guíame a oportunidades alineadas a propósito."
+    }
+  },
+  {
+    "titulo": "Reposo en el Pastor",
+    "textoBase": "Sal 23:1",
+    "secciones": {
+      "idea": "Mi provisión es su presencia; nada me faltará.",
+      "reflexion": "Su vara y su cayado me infunden aliento.",
+      "declaraciones": [
+        "Nada me faltará.",
+        "Me hace descansar."
+      ],
+      "oracion": "Haz reposar mi alma junto a aguas de descanso."
+    }
+  },
+  {
+    "titulo": "No sobrevivir: avanzar",
+    "textoBase": "2 R 4:2",
+    "secciones": {
+      "idea": "Lo poco en su mano es la base de lo eterno.",
+      "reflexion": "Redefino recursos como semillas del Reino.",
+      "declaraciones": [
+        "Lo que tengo es suficiente en tu mano.",
+        "Tu multiplicación me impulsa."
+      ],
+      "oracion": "Respira sobre mi vasija, Señor."
+    }
+  },
+  {
+    "titulo": "Prioridad que alinea",
+    "textoBase": "Mt 6:33",
+    "secciones": {
+      "idea": "Busco primero el Reino; todo se añade.",
+      "reflexion": "No persigo cosas: sigo propósito.",
+      "declaraciones": [
+        "Hijo, no necesitado.",
+        "Lo añadido me encuentra."
+      ],
+      "oracion": "Ordena mis afectos según tu Reino."
+    }
+  },
+  {
+    "titulo": "Contenido, no conforme",
+    "textoBase": "He 13:5",
+    "secciones": {
+      "idea": "Mi seguridad es su palabra, no mi bolso.",
+      "reflexion": "Libre del miedo al mañana.",
+      "declaraciones": [
+        "Nunca me dejará.",
+        "Hoy descanso."
+      ],
+      "oracion": "Gracias por tu presencia permanente."
+    }
+  }
+]
+};
+
+let DATA = JSON.parse(JSON.stringify(DATA_DEFAULT)); // clon inicial
+
+// Carga semanal desde GitHub (archivo content.json en la raíz del repo)
+async function loadFromGithub(path = './content.json'){
+  try{
+    const res = await fetch(path + '?t=' + Date.now());
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const json = await res.json();
+    if(!Array.isArray(json) || json.length!==7) throw new Error('El JSON debe ser un array de 7 meditaciones');
+    DATA = { 'Semana actual': json };
+    localStorage.setItem('aliento_week_json', JSON.stringify(json));
+    temaActual = 'Semana actual'; diaActual = 1; pintarTabs(); pintarDias(); cargarDia();
+    toast('Semana actualizada desde GitHub ✓');
+  }catch(err){ toast('No se pudo cargar content.json: '+err.message); }
+}
+
+// Persistencia local de la semana
+function saveWeekLocal(){
+  const pack = DATA['Semana actual'] || DATA_DEFAULT['Semana actual'];
+  localStorage.setItem('aliento_week_json', JSON.stringify(pack));
+  toast('Semana guardada localmente ✓');
+}
+function loadWeekLocal(){
+  const raw = localStorage.getItem('aliento_week_json');
+  if(!raw) return false;
+  try{ const json = JSON.parse(raw); if(Array.isArray(json) && json.length===7){ DATA = { 'Semana actual': json }; return true; } }catch(e){ return false; }
+  return false;
+}
+
+function exportWeek(){
+  const pack = DATA['Semana actual'] || DATA_DEFAULT['Semana actual'];
+  const blob = new Blob([JSON.stringify(pack,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'content.json'; a.click(); URL.revokeObjectURL(a.href);
+}
+async function importWeek(){
+  const txt = prompt('Pega aquí tu JSON (array de 7 meditaciones):');
+  if(!txt) return; try{ const json = JSON.parse(txt); if(!Array.isArray(json) || json.length!==7) throw new Error('Se esperan 7 elementos'); DATA = { 'Semana actual': json }; saveWeekLocal(); temaActual='Semana actual'; diaActual=1; pintarTabs(); pintarDias(); cargarDia(); toast('Semana importada ✓'); }catch(e){ toast('JSON inválido: '+e.message); }
+}
+
+function toast(msg){ const el=document.createElement('div'); el.textContent=msg; el.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#ffffff;border-radius:14px;padding:10px 14px;color:#065f46;box-shadow:12px 12px 24px #d4efe6, -12px -12px 24px #ffffff;z-index:9999;font-weight:700'; document.body.appendChild(el); setTimeout(()=>el.remove(),2200); }
+// ====== Estado y utilidades ====== ======
+const $ = (s)=>document.querySelector(s);
+const pad = (n)=>String(n).padStart(2,'0');
+let temaActual = Object.keys(DATA)[0] || 'Semana actual';
+let diaActual = 1;
+let total = 300, remaining = 300, timer=null, playing=false, cancelled=false;
+let vozActiva = true; let voice=null;
+
+function pintarTabs(){
+  const tabs = Object.keys(DATA).map(t=>`<div class="tab ${t===temaActual?'active':''}" data-tab="${t}">${t}</div>`).join("");
+  $("#tabs").innerHTML = tabs;
+  $("#temaBox").textContent = temaActual;
+  document.querySelectorAll('.tab').forEach(el=>{
+    el.addEventListener('click', ()=>{ temaActual = el.dataset.tab; diaActual=1; cargarDia(); pintarTabs(); });
+  });
+}
+
+function pintarDias(){
+  const sel = $("#diaSel");
+  sel.innerHTML = Array.from({length:7},(_,i)=>`<option value="${i+1}">Día ${i+1}</option>`).join("");
+  sel.value = String(diaActual);
+}
+
+function cargarDia(){
+  const d = DATA[temaActual][diaActual-1];
+  $("#titleBox").textContent = d.titulo;
+  $("#textoBox").textContent = d.textoBase;
+  $("#contenidoBox").innerHTML = `
+    <div class="kv"><b>Idea</b><div>${d.secciones.idea}</div></div>
+    <div class="kv"><b>Reflexión</b><div>${d.secciones.reflexion}</div></div>
+    <div class="kv"><b>Declaraciones</b><div>${d.secciones.declaraciones.map(x=>`• ${x}`).join('<br/>')}</div></div>
+    <div class="kv"><b>Oración</b><div>${d.secciones.oracion}</div></div>
+  `;
+  actualizarDone();
+}
+
+function fmt(){ $("#clock").textContent = `${pad(Math.floor(remaining/60))}:${pad(remaining%60)}`; }
+function startTimer(){ if(timer) return; timer=setInterval(()=>{ remaining--; fmt(); if(remaining<=0){ clearInterval(timer); timer=null; remaining=total; fmt(); } },1000); }
+function stopAll(){ if(timer){ clearInterval(timer); timer=null; } remaining=total; fmt(); cancelled=true; playing=false; if('speechSynthesis' in window) speechSynthesis.cancel(); $("#btnStart").textContent='▶︎ Iniciar'; }
+function campana(){ if(!vozActiva) return; const u=new SpeechSynthesisUtterance('Meditación completada. Descansa en la gracia de Cristo.'); if(voice) u.voice=voice; u.lang=(voice?.lang||'es-ES'); speechSynthesis.speak(u); }
+
+function pickVoice(){ const vs=speechSynthesis.getVoices(); voice = vs.find(v=>/es|spa/i.test(v.lang) && /female|mujer|Conchita|Lucia|Monica|Paulina|Camila/i.test(v.name)) || vs.find(v=>/es|spa/i.test(v.lang)); }
+if('speechSynthesis' in window){ pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+// Genera la secuencia de voz a partir de las secciones + respiración y añade cues suficientes para cubrir toda la duración
+function buildBlocks(totalMs){
+  const d = DATA[temaActual][diaActual-1].secciones;
+  const bloques = [];
+  const ref = DATA[temaActual][diaActual-1].textoBase;
+  // Apertura + respiración
+  bloques.push(["Prepara tu postura. Suaviza hombros. Respira conmigo 4-2-6.", 1200]);
+  bloques.push(["Inhala: uno, dos, tres, cuatro. Retén: uno, dos. Exhala: uno, dos, tres, cuatro, cinco, seis.", 4200]);
+  bloques.push([`Texto base de hoy: ${ref}.`, 1200]);
+  bloques.push([d.idea, 2600]);
+  bloques.push(["Permanece presente. No intentes forzar nada. Solo recibe.", 1200]);
+  bloques.push([d.reflexion, 3000]);
+  for(const dec of d.declaraciones){ bloques.push([`Declara en voz baja: ${dec}`, 2600]); }
+  bloques.push(["Otra vez 4-2-6. Inhala… retén… exhala…", 3600]);
+  bloques.push([`Oramos: ${d.oracion}`, 3200]);
+
+  const pistas = [
+    "Permanece en paz. Recibe, no produzcas.",
+    "Si aparece una distracción, vuelve suave a Jesús.",
+    "Su paz guarda tu corazón y tu mente.",
+    "Respira lento. Suelta el peso al exhalar.",
+    "Repite en tu interior: Cristo en mí, esperanza de gloria.",
+    "La gracia te alcanza ahora, sin esfuerzo.",
+    "Nada que demostrar. Solo permanecer en Él."
+  ];
+  let estimado = bloques.reduce((acc,[t,p])=> acc + t.length*35 + p, 0);
+  let i = 0;
+  while(estimado < totalMs - 2500){
+    const cue = pistas[i % pistas.length];
+    bloques.push([cue, 1800]);
+    const dec = d.declaraciones[(i) % d.declaraciones.length] || "Jesús es suficiente";
+    bloques.push([`Vuelve a declarar: ${dec}`, 2000]);
+    bloques.push(["Inhala cuatro… retén dos… exhala seis…", 2800]);
+    estimado = bloques.reduce((acc,[t,p])=> acc + t.length*35 + p, 0);
+    i++;
+  }
+  bloques.push(["Cierra con gratitud. Descansa en la obra consumada de Cristo.", 1800]);
+  return bloques;
+}
+
+function hablar(texto, pausa, done){
+  if(!vozActiva){ setTimeout(()=>setTimeout(done, pausa), 0); return; }
+  const u=new SpeechSynthesisUtterance(texto);
+  if(voice) u.voice=voice; u.rate=.96; u.pitch=1.03; u.lang=(voice?.lang||'es-ES');
+  u.onend=()=>setTimeout(done, pausa);
+  u.onerror=()=>setTimeout(done, pausa+300);
+  speechSynthesis.speak(u);
+}
+
+function ejecutarSecuencia(i, bloques, objetivoMs, transcurridoMs, onFinish){
+  if(cancelled) return;
+  if(i>=bloques.length){ onFinish(); return; }
+  const [texto, pausa]=bloques[i];
+  const aprox = texto.length*35 + pausa;
+  hablar(texto, pausa, ()=>{
+    if(cancelled) return;
+    const nuevoTrans = transcurridoMs + aprox;
+    if(nuevoTrans >= objetivoMs - 800){ onFinish(); return; }
+    ejecutarSecuencia(i+1, bloques, objetivoMs, nuevoTrans, onFinish);
+  });
+}
+
+function run(){
+  const objetivo = total*1000;
+  const bloques = buildBlocks(objetivo);
+  ejecutarSecuencia(0, bloques, objetivo, 0, ()=>{ campana(); marcarDone(); playing=false; document.querySelector("#btnStart").textContent='▶︎ Iniciar'; });
+}
+
+// LocalStorage para notas y progreso
+const KEY_NOTES = 'aliento_notas';
+const KEY_DONE = 'aliento_done';
+function progresoKey(){ return `${temaActual}:${diaActual}`; }
+function marcarDone(){ const map = JSON.parse(localStorage.getItem(KEY_DONE)||'{}'); map[progresoKey()] = true; localStorage.setItem(KEY_DONE, JSON.stringify(map)); actualizarDone(); }
+function actualizarDone(){ const map = JSON.parse(localStorage.getItem(KEY_DONE)||'{}'); const ok = !!map[progresoKey()]; document.querySelector("#doneBadge").style.display = ok ? 'inline-flex' : 'none'; }
+
+// Eventos
+document.querySelector("#diaSel").addEventListener('change', (e)=>{ diaActual = parseInt(e.target.value,10); cargarDia(); });
+document.querySelector("#durSel").addEventListener('change', (e)=>{ total = remaining = parseInt(e.target.value,10); fmt(); });
+document.querySelector("#btnVoz").addEventListener('click', ()=>{ vozActiva = !vozActiva; if(!vozActiva && 'speechSynthesis' in window) speechSynthesis.cancel(); document.querySelector("#btnVoz").textContent = `Voz: ${vozActiva? 'activa':'silenciosa'}`; });
+document.querySelector("#btnStart").addEventListener('click', ()=>{
+  if(playing){ stopAll(); return; }
+  cancelled=false; playing=true; document.querySelector("#btnStart").textContent='⏹ Detener'; if('speechSynthesis' in window) speechSynthesis.cancel(); run(); startTimer();
+});
+document.querySelector("#btnStop").addEventListener('click', stopAll);
+document.querySelector("#btnResetSemana").addEventListener('click', ()=>{ const map = JSON.parse(localStorage.getItem(KEY_DONE)||'{}'); for(let i=1;i<=7;i++){ map[`${temaActual}:${i}`]=false; } localStorage.setItem(KEY_DONE, JSON.stringify(map)); actualizarDone(); toast('Semana reiniciada ✓'); });
+document.querySelector("#btnSave").addEventListener('click', ()=>{ localStorage.setItem(KEY_NOTES, document.querySelector("#notes").value); document.querySelector("#saveHint").textContent='Notas guardadas ✓'; setTimeout(()=>document.querySelector("#saveHint").textContent='',1200); });
+document.querySelector("#btnCopy").addEventListener('click', async ()=>{ try{ await navigator.clipboard.writeText(document.querySelector("#notes").value); document.querySelector("#saveHint").textContent='Copiado ✓'; setTimeout(()=>document.querySelector("#saveHint").textContent='',1200);}catch(e){ document.querySelector("#saveHint").textContent='No se pudo copiar'; }});
+document.querySelector("#btnSyncGithub").addEventListener('click', ()=> loadFromGithub('./content.json'));
+document.querySelector("#btnExport").addEventListener('click', exportWeek);
+document.querySelector("#btnImport").addEventListener('click', importWeek);
+
+// init
+function fmt(){ document.querySelector("#clock").textContent = `${pad(Math.floor(remaining/60))}:${pad(remaining%60)}`; }
+function startTimer(){ if(timer) return; timer=setInterval(()=>{ remaining--; fmt(); if(remaining<=0){ clearInterval(timer); timer=null; remaining=total; fmt(); } },1000); }
+function stopAll(){ if(timer){ clearInterval(timer); timer=null; } remaining=total; fmt(); cancelled=true; playing=false; if('speechSynthesis' in window) speechSynthesis.cancel(); document.querySelector("#btnStart").textContent='▶︎ Iniciar'; }
+
+function pintarTabs(){ const tabs = Object.keys(DATA).map(t=>`<div class="tab ${t===temaActual?'active':''}" data-tab="${t}">${t}</div>`).join(""); document.querySelector("#tabs").innerHTML = tabs; document.querySelector("#temaBox").textContent = temaActual; document.querySelectorAll('.tab').forEach(el=>{ el.addEventListener('click', ()=>{ temaActual = el.dataset.tab; diaActual=1; cargarDia(); pintarTabs(); }); }); }
+function pintarDias(){ const sel = document.querySelector("#diaSel"); sel.innerHTML = Array.from({length:7},(_,i)=>`<option value="${i+1}">Día ${i+1}</option>`).join(""); sel.value = String(diaActual); }
+function cargarDia(){ const d = DATA[temaActual][diaActual-1]; document.querySelector("#titleBox").textContent = d.titulo; document.querySelector("#textoBox").textContent = d.textoBase; document.querySelector("#contenidoBox").innerHTML = `<div class="kv"><b>Idea</b><div>${d.secciones.idea}</div></div><div class="kv"><b>Reflexión</b><div>${d.secciones.reflexion}</div></div><div class="kv"><b>Declaraciones</b><div>${d.secciones.declaraciones.map(x=>`• ${x}`).join('<br/>')}</div></div><div class="kv"><b>Oración</b><div>${d.secciones.oracion}</div></div>`; actualizarDone(); }
+
+pintarTabs(); pintarDias();
+const loaded = loadWeekLocal();
+if(!loaded) { cargarDia(); } else { temaActual='Semana actual'; cargarDia(); }
+let total = parseInt(document.querySelector("#durSel").value,10), remaining = total; let timer=null, playing=false, cancelled=false;
+fmt();
+</script>
+</body>
+</html>
